@@ -66,6 +66,12 @@ def app_key(action):
     press(*PROFILES.get(front_app(), DEFAULT_PROFILE)[action])
 
 
+def mac_ctrl_arrow(code):  # 123 left, 124 right, 126 up
+    subprocess.run(["osascript", "-e",
+                    f'tell application "System Events" to key code {code} '
+                    'using control down'])
+
+
 # ---------- Grid jump ----------
 def start_grid():
     size = CGDisplayBounds(CGMainDisplayID()).size
@@ -118,6 +124,9 @@ C = {
     "press enter": lambda: press(Key.enter),
     "press escape": lambda: press(Key.esc),
     "switch app": lambda: press(Key.cmd, Key.tab),
+    "right app": lambda: mac_ctrl_arrow(124),
+    "left app": lambda: mac_ctrl_arrow(123),
+    "show apps": lambda: mac_ctrl_arrow(126),
     "zoom in": lambda: press(Key.cmd, "="),
     "zoom out": lambda: press(Key.cmd, "-"),
     "next": lambda: app_key("next"),

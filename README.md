@@ -40,6 +40,7 @@ Pause briefly after each one.
 | go back, go forward, new tab, close tab | Navigation |
 | copy, paste, undo, select all | Editing |
 | press enter, press escape, switch app, zoom in, zoom out | Keys |
+| right app, left app, show apps | Like a three-finger swipe: switch Space, or open Mission Control |
 | next, previous | Depends on the app (tab, slide or page) |
 | again | Repeat the last command |
 | sleep, wake up | Ignore commands / resume |
