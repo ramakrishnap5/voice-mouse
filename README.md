@@ -73,3 +73,14 @@ Microphone -> Vosk (speech to text, limited to our command list) -> `handle()` -
 ## Ideas for later
 
 Visible grid overlay, menu bar icon, dictation, multiple monitors, Indian language commands.
+
+## Start with Siri ("Jarvis Mode")
+
+In the Shortcuts app, create two shortcuts, each with a **Run Shell Script** action. These paths assume the project is at `~/Voice_mouse`.
+
+| Shortcut name | Script |
+|---|---|
+| Jarvis Mode | `open ~/Voice_mouse/start.command` |
+| Jarvis Off | `pkill -f voice_mouse.py` |
+
+Then say "Hey Siri, Jarvis Mode" or "Hey Siri, Jarvis Off".
