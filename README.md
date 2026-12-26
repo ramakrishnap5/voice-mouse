@@ -1,8 +1,30 @@
 # Voice Mouse (macOS)
 
-Control the pointer, scrolling and common shortcuts by voice. Speech recognition runs offline.
+Scroll, click and switch apps by voice or hand. Speech and video are processed on your Mac.
 
-## Setup (once)
+## Download the app (Apple Silicon Macs)
+
+1. Get `VoiceMouse-mac.zip` from this repo's **Releases** page, unzip it and move the app to Applications.
+2. Open it. If macOS blocks it, go to System Settings > Privacy & Security > **Open Anyway**.
+3. Allow Microphone, Accessibility and (for hand tracking) Camera, then reopen.
+
+It has no window. You'll hear a sound when it understands a command. Say "stop listening" to quit.
+
+## Hand tracking
+
+Say "hand on". Move your index finger to move the pointer, and pinch thumb and index to click. "hand off" stops it.
+
+## Your own commands and MQTT
+
+Edit `~/.voicemouse.json` (created on first run; press Command + Shift + . in Finder to see it), then restart. Each command takes `keys`, `open` or `mqtt` ([topic, message]; set `mqtt_host` first). Use ordinary English words, or the recognizer can't hear them.
+
+## Start with Siri
+
+Make a shortcut named "Jarvis Mode" with a Run Shell Script action: `open -a VoiceMouse` (from source: `open ~/Voice_mouse/start.command`). For "Jarvis Off": `pkill -f -i voice_?mouse`.
+
+## Run from source
+
+### Setup (once)
 
     cd Voice_mouse
     python3 -m venv venv
@@ -41,6 +63,7 @@ Pause briefly after each one.
 | copy, paste, undo, select all | Editing |
 | press enter, press escape, switch app, zoom in, zoom out | Keys |
 | right app, left app, show apps | Like a three-finger swipe: switch Space, or open Mission Control |
+| hand on, hand off | Start / stop webcam hand tracking |
 | next, previous | Depends on the app (tab, slide or page) |
 | again | Repeat the last command |
 | sleep, wake up | Ignore commands / resume |
@@ -73,14 +96,3 @@ Microphone -> Vosk (speech to text, limited to our command list) -> `handle()` -
 ## Ideas for later
 
 Visible grid overlay, menu bar icon, dictation, multiple monitors, Indian language commands.
-
-## Start with Siri ("Jarvis Mode")
-
-In the Shortcuts app, create two shortcuts, each with a **Run Shell Script** action. These paths assume the project is at `~/Voice_mouse`.
-
-| Shortcut name | Script |
-|---|---|
-| Jarvis Mode | `open ~/Voice_mouse/start.command` |
-| Jarvis Off | `pkill -f voice_mouse.py` |
-
-Then say "Hey Siri, Jarvis Mode" or "Hey Siri, Jarvis Off".

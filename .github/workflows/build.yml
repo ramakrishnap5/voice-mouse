@@ -1,0 +1,36 @@
+name: Build Mac app
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Download speech model
+        run: |
+          curl -fLO https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          unzip -q vosk-model-small-en-us-0.15.zip
+          mv vosk-model-small-en-us-0.15 model
+      - name: Build app
+        run: |
+          pyinstaller --windowed --name VoiceMouse --add-data "model:model" \
+            --collect-all vosk --collect-all mediapipe \
+            --collect-all _sounddevice_data \
+            --osx-bundle-identifier com.github.voicemouse voice_mouse.py
+          PLIST=dist/VoiceMouse.app/Contents/Info.plist
+          for KEY in Microphone Camera AppleEvents; do
+            /usr/libexec/PlistBuddy -c "Add :NS${KEY}UsageDescription string 'Needed to control your Mac by voice and hand'" $PLIST
+          done
+          codesign --force --deep -s - dist/VoiceMouse.app
+          ditto -c -k --keepParent dist/VoiceMouse.app VoiceMouse-mac.zip
+      - name: Publish release
+        run: gh release create "$GITHUB_REF_NAME" VoiceMouse-mac.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

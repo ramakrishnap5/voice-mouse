@@ -1,7 +1,9 @@
 """Voice-controlled mouse for macOS (offline). See README.md."""
 import json
+import os
 import queue
 import subprocess
+import sys
 import time
 
 import sounddevice as sd
@@ -12,6 +14,8 @@ from Quartz import (CGDisplayBounds, CGEventCreateScrollWheelEvent, CGEventPost,
                     kCGHIDEventTap, kCGNullWindowID, kCGScrollEventUnitPixel,
                     kCGWindowListOptionOnScreenOnly)
 from vosk import KaldiRecognizer, Model
+
+from extras import HandTracker, load_custom
 
 # ---------- Settings you can tune ----------
 SAMPLE_RATE = 16000
@@ -142,6 +146,25 @@ for words, px in AMOUNTS.items():
 for i, word in enumerate(NUMBERS):
     C[word] = lambda i=i: pick_box(i)
 
+def screen_size():
+    size = CGDisplayBounds(CGMainDisplayID()).size
+    return size.width, size.height
+
+
+hand = HandTracker(mouse, Button.left, screen_size)
+C["hand on"] = hand.start
+C["hand off"] = hand.stop
+for phrase, action in load_custom(press, Key).items():
+    C.setdefault(phrase, action)  # built-in commands take priority
+
+
+def load_model():  # the packaged app carries its own model
+    bundled = os.path.join(getattr(sys, "_MEIPASS", ""), "model")
+    if getattr(sys, "frozen", False) and os.path.isdir(bundled):
+        return Model(bundled)
+    return Model(lang="en-us")
+
+
 CONTROL = ["stop", "faster", "slower", "again", "sleep", "wake up",
            "help", "stop listening"]
 
@@ -156,6 +179,7 @@ def handle(text):
         state["asleep"] = False
     elif text == "sleep":
         state.update(asleep=True, motion=None, grid=None)
+        hand.stop()
         mouse.release(Button.left)
     elif text == "stop":
         state["motion"] = None
@@ -192,7 +216,7 @@ def on_audio(indata, frames, time_info, status):
 
 
 def main():
-    model = Model(lang="en-us")  # downloads a small model on first run
+    model = load_model()
     grammar = json.dumps(list(C) + CONTROL + ["[unk]"])
     recognizer = KaldiRecognizer(model, SAMPLE_RATE, grammar)
     next_tick = time.monotonic()
